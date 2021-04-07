@@ -31,7 +31,6 @@ function getHtmlTemplateForBrowser(browser: BrowserDetectInfo): string {
     if (browser.versionNumber >= config.BROWSERS[browser.name]) {
       return frontend_index;
     } else {
-      console.log("noscript");
       return frontend_index_noscript;
     }
   } else {
