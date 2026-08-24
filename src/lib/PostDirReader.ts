@@ -24,22 +24,45 @@ export default class PostDirReader {
   private watcher: FSWatcher;
 
   /**
+   * Pending debounce timer for directory updates.
+   */
+  private update_timer: NodeJS.Timeout | null;
+
+  /**
+   * Milliseconds to collapse a burst of file events into one reparse.
+   */
+  private static readonly UPDATE_DEBOUNCE_MS = 200;
+
+  /**
    * Reads markdown files form dir and parses front-matter.
    * @param dir Directory with markdown files.
    */
   constructor(dir: string) {
     this.dir = dir;
     this.posts = [];
+    this.update_timer = null;
 
     this.onDirUpdate = this.onDirUpdate.bind(this);
     this.watcher = chokidar
-      .watch(this.dir.toString())
+      .watch(this.dir.toString(), {
+        // Only the markdown files sit at the top level. Without this chokidar
+        // walks sibling dirs (eg. media/) and fires one event per file.
+        depth: 0,
+        // The initial scan is redundant: getPosts() parses lazily on first call.
+        ignoreInitial: true,
+        ignored: (path: string, stats?: fs.Stats) =>
+          !!stats?.isFile() && !path.endsWith(".md"),
+      })
       .on("add", this.onDirUpdate)
       .on("change", this.onDirUpdate)
       .on("unlink", this.onDirUpdate);
   }
 
   destroy() {
+    if (this.update_timer) {
+      clearTimeout(this.update_timer);
+      this.update_timer = null;
+    }
     this.watcher.close();
   }
 
@@ -49,7 +72,11 @@ export default class PostDirReader {
    * @param filename
    */
   onDirUpdate(eventType: string = "", filename: string = ""): void {
-    this.updatePosts();
+    if (this.update_timer) clearTimeout(this.update_timer);
+    this.update_timer = setTimeout(() => {
+      this.update_timer = null;
+      this.updatePosts();
+    }, PostDirReader.UPDATE_DEBOUNCE_MS);
   }
 
   /**

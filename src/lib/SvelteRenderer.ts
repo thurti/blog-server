@@ -74,9 +74,11 @@ export default class SvelteRenderer {
    * @returns string
    */
   replaceHtmlPlaceholder(rendered: SvelteRenderResult): string {
+    // Replacer functions, not strings: a literal "$&" / "$`" / "$'" in the
+    // rendered output would otherwise be treated as a substitution pattern.
     return this.html
-      .replace("<!-- SSR_HEAD -->", rendered.head)
-      .replace("/** SSR_CSS **/", rendered.css.code)
-      .replace("<!-- SSR_HTML -->", rendered.html);
+      .replace("<!-- SSR_HEAD -->", () => rendered.head)
+      .replace("/** SSR_CSS **/", () => rendered.css.code)
+      .replace("<!-- SSR_HTML -->", () => rendered.html);
   }
 }

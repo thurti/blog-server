@@ -37,6 +37,10 @@ ssrRoutes.get("/portfolio/:slug([\\w-]{1,100})", (req, res) =>
 );
 
 ssrRoutes.get("/tag/:tag([\\w-]{1,100})", SSRController.getPostsByTag);
+// Source maps ship alongside the bundle; don't expose frontend sources.
+ssrRoutes.use("/static", (req, res, next) =>
+  /\.map$/i.test(req.path) ? res.sendStatus(404) : next()
+);
 ssrRoutes.use("/static", express.static(config.STATIC, { index: false }));
 
 ssrRoutes.get("/*", SSRController.notFound);

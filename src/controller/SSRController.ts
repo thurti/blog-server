@@ -76,7 +76,8 @@ export async function getList(
     const html = svelteRenderer.render(params.view, req.params, post);
     return res.send(html);
   } catch (error: any) {
-    return res.status(500).send(error.message);
+    console.error(`getList failed for view "${params.view}"`, error);
+    return res.status(500).send("500 - internal server error");
   }
 }
 
@@ -115,7 +116,8 @@ export async function getPostsByTag(
     const html = svelteRenderer.render("Tag", req.params, post);
     return res.send(html);
   } catch (error: any) {
-    return res.status(500).send(error.message);
+    console.error("getPostsByTag failed", error);
+    return res.status(500).send("500 - internal server error");
   }
 }
 
