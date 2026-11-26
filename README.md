@@ -44,7 +44,7 @@ published: true
 ## Development
 
 ```
-npm run dev     //run app with ts-node
+npm run dev     //run app with tsx (watch mode)
 npm run watch   //run tests with ts-mocha
 npm run build   //build typescript to /build
 npm start       //run app from /build

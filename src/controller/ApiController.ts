@@ -27,7 +27,7 @@ export async function getPosts(req: Request, res: Response): Promise<Response> {
  * @param res 
  * @returns Promise
  */
-export async function getPostsByTag(req: Request, res: Response): Promise<Response> {
+export async function getPostsByTag(req: Request<{ tag: string }>, res: Response): Promise<Response> {
     try {
         return res.json(await posts.getByTag(decodeURI(req.params.tag)));
     } catch(error) {
@@ -42,7 +42,7 @@ export async function getPostsByTag(req: Request, res: Response): Promise<Respon
  * @param res 
  * @returns Promise
  */
-export async function getSinglePost(req: Request, res: Response): Promise<Response> {
+export async function getSinglePost(req: Request<{ slug: string }>, res: Response): Promise<Response> {
     try {
         return res.json(await posts.getBySlug(req.params.slug));
     } catch (error) {

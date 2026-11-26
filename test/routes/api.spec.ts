@@ -1,5 +1,3 @@
-process.env.POSTS = `${__dirname}/../fixtures/testfiles`;
-
 import express from 'express';
 import request from 'supertest';
 import apiRoutes from '../../src/routes/api';

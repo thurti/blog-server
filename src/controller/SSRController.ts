@@ -82,7 +82,7 @@ export async function getList(
 }
 
 export async function getSingle(
-  req: Request,
+  req: Request<{ slug: string }>,
   res: Response,
   params: SSRRouteParameter
 ): Promise<Response> {
@@ -102,7 +102,7 @@ export async function getSingle(
 }
 
 export async function getPostsByTag(
-  req: Request,
+  req: Request<{ tag: string; title?: string; slug?: string }>,
   res: Response
 ): Promise<Response> {
   try {

@@ -1,5 +1,5 @@
-import fs, { FSWatcher } from "fs";
-import chokidar from "chokidar";
+import fs from "fs";
+import { watch, FSWatcher } from "chokidar";
 import { readFileAsync, readdirAsync } from "../lib/fsAsync";
 import fm from "front-matter";
 
@@ -43,8 +43,7 @@ export default class PostDirReader {
     this.update_timer = null;
 
     this.onDirUpdate = this.onDirUpdate.bind(this);
-    this.watcher = chokidar
-      .watch(this.dir.toString(), {
+    this.watcher = watch(this.dir.toString(), {
         // Only the markdown files sit at the top level. Without this chokidar
         // walks sibling dirs (eg. media/) and fires one event per file.
         depth: 0,
@@ -68,10 +67,8 @@ export default class PostDirReader {
 
   /**
    * Update posts when file in directory changes.
-   * @param eventType
-   * @param filename
    */
-  onDirUpdate(eventType: string = "", filename: string = ""): void {
+  onDirUpdate(): void {
     if (this.update_timer) clearTimeout(this.update_timer);
     this.update_timer = setTimeout(() => {
       this.update_timer = null;
